@@ -1,0 +1,5 @@
+{
+  "extraScripts": [
+    "contentScript/habitmap.ts"
+  ]
+}

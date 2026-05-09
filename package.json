@@ -1,0 +1,29 @@
+{
+  "name": "joplin-plugin-habit-tracker",
+  "version": "1.0.0",
+  "description": "Habit tracker with heatmap visualization for Joplin",
+  "scripts": {
+    "dist": "webpack --env joplin-plugin-config=buildMain && webpack --env joplin-plugin-config=buildExtraScripts && webpack --env joplin-plugin-config=createArchive",
+    "prepare": "pnpm run dist",
+    "updateVersion": "webpack --env joplin-plugin-config=updateVersion"
+  },
+  "keywords": [
+    "joplin-plugin"
+  ],
+  "license": "MIT",
+  "files": [
+    "publish"
+  ],
+  "devDependencies": {
+    "@joplin/lib": "~2.14",
+    "chalk": "^4.1.2",
+    "copy-webpack-plugin": "^11.0.0",
+    "fs-extra": "^11.2.0",
+    "glob": "^10.4.0",
+    "tar": "^6.2.0",
+    "ts-loader": "^9.5.0",
+    "typescript": "^5.4.0",
+    "webpack": "^5.91.0",
+    "webpack-cli": "^5.1.0"
+  }
+}
