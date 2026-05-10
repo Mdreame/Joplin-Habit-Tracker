@@ -56,6 +56,12 @@ async function registerSettings() {
 				'zh': '中文',
 			},
 		},
+		storageNoteId: {
+			value: '',
+			type: SettingItemType.String,
+			public: false,
+			label: 'Storage Note ID',
+		},
 	});
 }
 
@@ -67,11 +73,27 @@ async function getSettings() {
 }
 
 async function findStorageNote(): Promise<{ id: string; body: string } | null> {
+	// Try direct lookup by persisted ID first — avoids search index timing issues on startup
+	const savedId = await joplin.settings.value('storageNoteId');
+	if (savedId) {
+		try {
+			const note = await joplin.data.get(['notes', savedId], { fields: 'id,body' });
+			if (note && note.id) return note;
+		} catch {
+			// Note was deleted; fall through to search
+		}
+	}
+
 	const result = await joplin.data.get(['search'], {
 		query: `title:${STORAGE_NOTE_TITLE}`,
 		fields: 'id,body',
 	});
-	return result.items?.length > 0 ? result.items[0] : null;
+	if (result.items?.length > 0) {
+		const note = result.items[0];
+		await joplin.settings.setValue('storageNoteId', note.id);
+		return note;
+	}
+	return null;
 }
 
 async function loadHabitData(): Promise<Record<string, Record<string, number>>> {
@@ -104,6 +126,7 @@ async function saveHabitData(data: Record<string, Record<string, number>>): Prom
 				body,
 			});
 			storageNoteId = created.id;
+			await joplin.settings.setValue('storageNoteId', storageNoteId);
 		}
 	}
 }

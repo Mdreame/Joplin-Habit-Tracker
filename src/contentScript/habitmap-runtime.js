@@ -25,7 +25,7 @@
 	async function fetchData() {
 		if (dataCache !== null) return dataCache;
 		try { dataCache = await pluginCall({ type: 'loadData' }); }
-		catch (e) { console.warn('[habitmap] fetchData failed:', e); dataCache = {}; }
+		catch (e) { console.warn('[habitmap] fetchData failed:', e); return null; }
 		return dataCache || {};
 	}
 
@@ -297,8 +297,14 @@
 	}
 
 	async function init(container) {
-		container.dataset.initialized = 'true';
 		const [data, settings] = await Promise.all([fetchData(), fetchSettings()]);
+		if (data === null) {
+			setTimeout(() => {
+				if (document.contains(container) && !container.dataset.initialized) init(container);
+			}, 1000);
+			return;
+		}
+		container.dataset.initialized = 'true';
 		render(container, data, settings);
 	}
 
