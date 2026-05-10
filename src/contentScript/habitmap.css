@@ -1,0 +1,216 @@
+/* ─── Container ──────────────────────────────────────────────────────────── */
+
+.habitmap-container {
+  font-family: inherit;
+  margin: 1.2em 0;
+  padding: 1em;
+  border: 1px solid var(--joplin-divider-color, #e0e0e0);
+  border-radius: 6px;
+  background: var(--joplin-background-color, #fff);
+  display: inline-block;
+}
+
+/* ─── Header ─────────────────────────────────────────────────────────────── */
+
+.habitmap-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  margin-bottom: 0.75em;
+}
+
+.habitmap-title {
+  font-weight: 700;
+  font-size: 1em;
+  color: #515151 !important;
+}
+
+.habitmap-subtitle {
+  font-size: 0.8em;
+  color: var(--joplin-color-faded, #888);
+}
+
+@media (prefers-color-scheme: dark) {
+  .habitmap-title { color: #e0e0e0; }
+}
+
+/* ─── Body layout ────────────────────────────────────────────────────────── */
+
+.habitmap-body {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+/* ─── Day-of-week labels column (year view only) ─────────────────────────── */
+
+.habitmap-days-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* padding-top is set dynamically by habitmap-runtime.js after layout */
+}
+
+.habitmap-view-month .habitmap-days-col,
+.habitmap-view-week .habitmap-days-col {
+  display: none;
+}
+
+.habitmap-day-label {
+  height: 11px;
+  width: 24px;
+  font-size: 0.65em;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--joplin-color-faded, #888);
+}
+
+/* ─── Grid wrap ──────────────────────────────────────────────────────────── */
+
+.habitmap-grid-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ─── Year view ──────────────────────────────────────────────────────────── */
+
+.habitmap-view-year .habitmap-top-labels {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: 1fr;
+  font-size: 0.7em;
+  color: var(--joplin-color-faded, #888);
+  min-height: 14px;
+}
+
+.habitmap-view-year .habitmap-cells {
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+}
+
+.habitmap-week-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* ─── Month view ─────────────────────────────────────────────────────────── */
+
+.habitmap-view-month .habitmap-top-labels {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.habitmap-month-header-cell {
+  width: 26px;
+  text-align: center;
+  font-size: 0.7em;
+  color: var(--joplin-color-faded, #888);
+}
+
+.habitmap-view-month .habitmap-cells {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.habitmap-month-row {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+}
+
+/* Needs higher specificity than .habitmap-cell to override width/height */
+.habitmap-view-month .habitmap-month-cell {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  font-size: 0.7em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Week view ──────────────────────────────────────────────────────────── */
+
+.habitmap-view-week .habitmap-top-labels {
+  display: none;
+}
+
+.habitmap-view-week .habitmap-cells {
+  display: flex;
+}
+
+.habitmap-week-row {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+}
+
+.habitmap-week-cell-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.habitmap-week-day-label {
+  font-size: 0.72em;
+  color: var(--joplin-color-faded, #888);
+}
+
+/* Needs higher specificity than .habitmap-cell to override width/height */
+.habitmap-view-week .habitmap-week-cell {
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+}
+
+.habitmap-week-date-label {
+  font-size: 0.65em;
+  color: var(--joplin-color-faded, #aaa);
+}
+
+/* ─── Cells (shared) ─────────────────────────────────────────────────────── */
+
+.habitmap-cell {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background-color: var(--joplin-background-color-hover, #ebedf0);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: opacity 0.12s, transform 0.1s;
+}
+
+.habitmap-cell:not(.habitmap-cell--empty):hover {
+  opacity: 0.7;
+  transform: scale(1.25);
+}
+
+.habitmap-cell--empty {
+  background: transparent !important;
+  cursor: default;
+  pointer-events: none;
+}
+
+.habitmap-cell[data-level="1"] {
+  background-color: #40c463;
+}
+
+.habitmap-cell--today {
+  outline: 1.5px solid var(--joplin-color, #555);
+  outline-offset: -1px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .habitmap-cell { background-color: #2d333b; }
+  .habitmap-cell[data-level="1"] { background-color: #2ea043; }
+}
+
