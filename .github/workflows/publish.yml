@@ -1,0 +1,35 @@
+name: Publish to npm
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  id-token: write # required for npm trusted publishing (OIDC)
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      # Trusted publishing requires npm >= 11.5.1
+      - run: npm install -g npm@^11.15.0
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm dist
+
+      # npm automatically detects the GitHub Actions OIDC environment;
+      # do not set NODE_AUTH_TOKEN for this workflow.
+      - run: npm publish
