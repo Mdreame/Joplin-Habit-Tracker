@@ -6,7 +6,7 @@
   "homepage": "https://github.com/Mdreame/Joplin-Habit-Tracker",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Mdreame/Joplin-Habit-Tracker.git"
+    "url": "git+https://github.com/Mdreame/Joplin-Habit-Tracker.git"
   },
   "scripts": {
     "dist": "webpack --env joplin-plugin-config=buildMain && webpack --env joplin-plugin-config=buildExtraScripts && webpack --env joplin-plugin-config=createArchive",
