@@ -14,7 +14,7 @@ Track your habits in Joplin notes with GitHub-style heatmaps. Embed a `habitmap`
 - Supports multiple habits tracked independently
 - Language setting: English / 中文
 - Week start setting: Sunday / Monday
-- Data stored as JSON in a dedicated Joplin note — syncs across all devices via Joplin Sync
+- Auto-created **Habit Tracker** notebook with one note per habit (`userData`), so the same habit is shared across all notes and syncs via Joplin Sync; each habit note shows a full-year overview at the top
 - Light and dark theme support
 
 ## Installation
@@ -22,7 +22,7 @@ Track your habits in Joplin notes with GitHub-style heatmaps. Embed a `habitmap`
 ### Option 1 — Install from .jpl file (recommended)
 
 1. Download the latest `.jpl` file from the [Releases page](https://github.com/Mdreame/Joplin-Habit-Tracker/releases)
-2. In Joplin: **Preferences → Plugins → Install from file**
+2. In Joplin: **Preferences → Plugins → Install from file** (on mobile Joplin 3.1+: enable *Show advanced settings* in the Plugins screen first)
 3. Select the `.jpl` file and restart Joplin
 
 ### Option 2 — Build from source
@@ -145,7 +145,24 @@ Open **Tools → Options → Habit Tracker** to configure:
 
 ## Data storage
 
-All check-in data is stored in a note titled `__habit-tracker-data__` as JSON:
+The plugin keeps a dedicated notebook named **Habit Tracker**, created automatically on first use. Each habit gets its own dedicated data note inside that notebook, created on the **first check-in** for that habit. Check-in data is stored in that note's **metadata (`userData`)** using Joplin's `joplin.data.userDataSet` / `userDataGet` / `userDataDelete` API; the note body only holds the annual overview and a short explanation.
+
+- `habit: exercise` anywhere in any note, any notebook, resolves to the same `Habit Tracker / exercise` data note — so check-ins are shared across all references to the same habit.
+- Different habit names (`exercise` vs `reading`) have separate data notes and are independent. Renaming `habit` in a block creates/uses a different habit note; keep the name consistent.
+- One note can contain multiple `habitmap` blocks for different habits; each block resolves its own habit data note.
+- Each habit data note starts with a `habitmap` block showing a full-year heatmap overview of that habit, followed by a short explanation, so opening the note gives you an at-a-glance yearly view (and you can also click cells there to check in).
+- Data notes are looked up by an internal marker stored in their `userData`, not by title, so renaming them is fine. Do not delete them or move them out of the Habit Tracker notebook — deleting a data note deletes that habit's check-ins.
+- Data is stored in the habit note's `userData` as one key per habit+date (`check.<YYYY-MM-DD>.<habit>`):
+
+```text
+Habit Tracker/                (notebook, auto-created on first use)
+├── exercise                  (note, created on first check-in)
+│   └── userData → check.2026-05-01.exercise: { v: "exercise", t: ... }
+└── reading                   (note, created on first check-in)
+    └── userData → check.2026-05-03.reading: { v: "reading", t: ... }
+```
+
+Logically this is equivalent to the old format:
 
 ```json
 {
@@ -159,7 +176,23 @@ All check-in data is stored in a note titled `__habit-tracker-data__` as JSON:
 }
 ```
 
-This note is created automatically on the first check-in. Do not delete it manually. You can edit it directly to bulk-correct data.
+### Upgrading from older versions
+
+Older versions stored all data globally in a separate note titled `__habit-tracker-data__` (as JSON in the body in 1.0.x, or in its `userData` in 1.1.x). On startup, 1.4.0+ reads the old data (including duplicate/conflict copies), creates the per-habit data notes under **Habit Tracker**, and copies the history into them. After all habits have been migrated successfully, the old `__habit-tracker-data__` note(s) are moved to the Joplin **Trash automatically** (soft delete — they can be restored from the trash if needed).
+
+Upgrade the plugin on **all** devices before making new check-ins on any device that still runs an older version.
+
+### Sync behavior
+
+Joplin plugin settings are stored per device and are **not** synchronized. Each habit note's `userData` syncs with that note via Joplin Sync.
+
+- Each habit+date has its own `userData` key, so concurrent edits on different dates do not overwrite each other.
+- Before every write the latest habit note is re-read, so check-ins made on another device are not overwritten by stale data.
+- Each device keeps a small local journal of unconfirmed check-ins per habit; if a sync conflict overwrites local `userData`, those check-ins are re-applied after sync.
+- If duplicate habit notes or duplicate Habit Tracker notebooks appear (for example from two devices creating them before their first sync), the plugin merges their data by timestamp and cleans up the duplicates.
+- Changes synced from other devices are picked up when the window regains focus, when the app returns to the foreground, and periodically while it is open.
+
+**Requirements:** Joplin desktop 2.14+ / mobile 3.1+ (for the plugin `userData` API).
 
 ## Development
 
@@ -184,9 +217,9 @@ Joplin-Habit-Tracker/
 ├── src/
 │   ├── manifest.json             # Plugin metadata (id, name, version, categories)
 │   ├── index.ts                  # Plugin entry point:
-│   │                             #   - registers settings (weekStart, language)
-│   │                             #   - registers the MarkdownIt content script
-│   │                             #   - handles messages: loadData / checkIn / getSettings
+│   │                             #   - settings, MarkdownIt script registration, messages
+│   │                             #   - Habit Tracker notebook + per-habit data notes
+│   │                             #   - userData storage, legacy migration, sync journal
 │   └── contentScript/
 │       ├── habitmap.ts           # Markdown-it plugin (server-side renderer):
 │       │                         #   - intercepts ```habitmap fenced blocks

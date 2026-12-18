@@ -17,22 +17,45 @@
 
 	let dataCache = null;
 	let settingsCache = null;
+	let lastDataJson = null;
+	let lastSettingsJson = null;
+	let refreshing = false;
 
 	async function pluginCall(msg) {
 		return webviewApi.postMessage(SCRIPT_ID, msg);
 	}
 
-	async function fetchData() {
-		if (dataCache !== null) return dataCache;
-		try { dataCache = await pluginCall({ type: 'loadData' }); }
-		catch (e) { console.warn('[habitmap] fetchData failed:', e); return null; }
+	function getHabitNames() {
+		const names = [];
+		document.querySelectorAll('.habitmap-container').forEach((el) => {
+			if (el.dataset.habit && !names.includes(el.dataset.habit)) names.push(el.dataset.habit);
+		});
+		return names;
+	}
+
+	async function fetchData(force) {
+		if (!force && dataCache !== null) return dataCache;
+		try {
+			const data = await pluginCall({
+				type: 'loadData',
+				habits: getHabitNames(),
+			});
+			if (data !== null && data !== undefined) dataCache = data;
+		} catch (e) {
+			console.warn('[habitmap] fetchData failed:', e);
+			return null;
+		}
 		return dataCache || {};
 	}
 
-	async function fetchSettings() {
-		if (settingsCache !== null) return settingsCache;
-		try { settingsCache = await pluginCall({ type: 'getSettings' }); }
-		catch (e) { settingsCache = { weekStart: 0, language: 'en' }; }
+	async function fetchSettings(force) {
+		if (!force && settingsCache !== null) return settingsCache;
+		try {
+			const settings = await pluginCall({ type: 'getSettings' });
+			if (settings) settingsCache = settings;
+		} catch (e) {
+			if (settingsCache === null) settingsCache = { weekStart: 0, language: 'en' };
+		}
 		return settingsCache || { weekStart: 0, language: 'en' };
 	}
 
@@ -296,6 +319,40 @@
 		else buildYearView(container, habit, year, habitData, settings);
 	}
 
+	function rememberSnapshot(data, settings) {
+		lastDataJson = JSON.stringify(data);
+		lastSettingsJson = JSON.stringify(settings);
+	}
+
+	function renderAll(data, settings) {
+		dataCache = data;
+		settingsCache = settings;
+		rememberSnapshot(data, settings);
+		document.querySelectorAll('.habitmap-container').forEach((el) => {
+			el.dataset.initialized = 'true';
+			render(el, data, settings);
+		});
+	}
+
+	// Re-fetch data from the plugin and re-render only if something changed.
+	// Called when the window regains focus, when the app becomes visible, and
+	// periodically — this is how synced changes from other devices show up.
+	async function refresh() {
+		if (refreshing) return;
+		refreshing = true;
+		try {
+			const [data, settings] = await Promise.all([fetchData(true), fetchSettings(true)]);
+			if (data === null) return;
+			const dataJson = JSON.stringify(data);
+			const settingsJson = JSON.stringify(settings);
+			if (dataJson !== lastDataJson || settingsJson !== lastSettingsJson) {
+				renderAll(data, settings);
+			}
+		} finally {
+			refreshing = false;
+		}
+	}
+
 	async function init(container) {
 		const [data, settings] = await Promise.all([fetchData(), fetchSettings()]);
 		if (data === null) {
@@ -304,18 +361,26 @@
 			}, 1000);
 			return;
 		}
+		if (lastDataJson === null) rememberSnapshot(data, settings);
 		container.dataset.initialized = 'true';
 		render(container, data, settings);
 	}
 
 	async function toggle(habit, date) {
 		try {
-			const newData = await pluginCall({ type: 'checkIn', habit, date });
-			dataCache = newData;
+			const newData = await pluginCall({
+				type: 'checkIn',
+				habits: getHabitNames(),
+				habit,
+				date,
+			});
+			if (!newData) return;
 			const settings = await fetchSettings();
-			document.querySelectorAll('.habitmap-container').forEach((el) => render(el, newData, settings));
+			renderAll(newData, settings);
 		} catch (e) {
 			console.warn('[habitmap] toggle failed:', e);
+			// Pick up whatever state the plugin currently has
+			refresh();
 		}
 	}
 
@@ -329,6 +394,14 @@
 			childList: true,
 			subtree: true,
 		});
+		window.addEventListener('focus', refresh);
+		document.addEventListener('visibilitychange', () => {
+			if (!document.hidden) refresh();
+		});
+		window.addEventListener('pageshow', refresh);
+		setInterval(() => {
+			if (!document.hidden) refresh();
+		}, 15000);
 	}
 
 	if (document.readyState === 'loading') {

@@ -1,10 +1,13 @@
-import { ContentScriptType, SettingItem } from './types';
+import { ContentScriptType, ModelType, SettingItem } from './types';
 
 interface JoplinData {
 	get(path: string[], query?: Record<string, any>): Promise<any>;
 	put(path: string[], query: Record<string, any> | null, body: any): Promise<any>;
 	post(path: string[], query: Record<string, any> | null, body: any): Promise<any>;
 	delete(path: string[]): Promise<void>;
+	userDataGet<T>(itemType: ModelType, itemId: string, key: string): Promise<T>;
+	userDataSet<T>(itemType: ModelType, itemId: string, key: string, value: T): Promise<void>;
+	userDataDelete(itemType: ModelType, itemId: string, key: string): Promise<void>;
 }
 
 interface JoplinContentScripts {
@@ -44,6 +47,7 @@ interface JoplinSettings {
 interface JoplinWorkspace {
 	selectedNote(): Promise<any>;
 	onNoteSelectionChange(callback: (event: { value: string[] }) => void): Promise<void>;
+	onSyncComplete(callback: () => Promise<void> | void): Promise<void>;
 }
 
 interface Command {

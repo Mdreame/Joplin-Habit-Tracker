@@ -1,7 +1,13 @@
 {
   "name": "joplin-plugin-habit-tracker",
-  "version": "1.0.4",
+  "version": "1.4.3",
   "description": "Habit tracker with heatmap visualization for Joplin",
+  "author": "Mdreame",
+  "homepage": "https://github.com/Mdreame/Joplin-Habit-Tracker",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mdreame/Joplin-Habit-Tracker.git"
+  },
   "scripts": {
     "dist": "webpack --env joplin-plugin-config=buildMain && webpack --env joplin-plugin-config=buildExtraScripts && webpack --env joplin-plugin-config=createArchive",
     "prepare": "pnpm run dist",
