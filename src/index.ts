@@ -171,18 +171,41 @@ async function registerSettings() {
 	});
 }
 
+const DARK_THEME_IDS = new Set([2, 4, 5, 6, 7, 22]);
+const LIGHT_THEME_IDS = new Set([1, 3]);
+
+async function getThemeDark(): Promise<boolean | null> {
+	try {
+		const settings: any = joplin.settings;
+		if (typeof settings.globalValues === 'function') {
+			const values = await settings.globalValues(['theme']);
+			const themeId = Number(values && values[0]);
+			if (DARK_THEME_IDS.has(themeId)) return true;
+			if (LIGHT_THEME_IDS.has(themeId)) return false;
+		}
+	} catch (e) {
+		console.warn('[habitmap] Could not read Joplin theme setting:', e);
+	}
+	return null;
+}
+
 async function getSettings() {
 	return {
 		weekStart: parseInt(await joplin.settings.value('weekStart')),
 		language: await joplin.settings.value('language'),
+		themeDark: await getThemeDark(),
 	};
 }
 
 async function registerSyncHandler() {
 	try {
-		const workspace: any = joplin.workspace;
-		if (workspace && typeof workspace.onSyncComplete === 'function') {
-			await workspace.onSyncComplete(() => {
+		// Note: do not probe this method with something like
+		// `typeof workspace.onSyncComplete === 'function'` — the plugin sandbox
+		// proxy tracks the accessed property chain, and accessing it twice
+		// corrupts the method path (e.g. workspace.onSyncComplete.onSyncComplete).
+		const onSyncComplete = (joplin.workspace as any).onSyncComplete;
+		if (onSyncComplete) {
+			await onSyncComplete(() => {
 				// Joplin immediately checks for outgoing changes and updates its
 				// sync state after emitting SyncComplete. Any write made by the
 				// plugin in that window makes Joplin schedule another sync right

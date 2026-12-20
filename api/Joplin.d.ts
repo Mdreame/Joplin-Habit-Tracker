@@ -41,6 +41,7 @@ interface JoplinSettings {
 	registerSettings(settings: Record<string, SettingItem>): Promise<void>;
 	value(key: string): Promise<any>;
 	setValue(key: string, value: any): Promise<void>;
+	globalValues(keys: string[]): Promise<any[]>;
 	onChange(callback: (event: { key: string }) => void): Promise<void>;
 }
 

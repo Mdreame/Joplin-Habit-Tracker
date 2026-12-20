@@ -1,12 +1,32 @@
+/* ─── Theme variables ────────────────────────────────────────────────────── */
+
+.habitmap-container {
+  --hm-text: #515151;
+  --hm-muted: #7c8b9e;
+  --hm-border: #e0e0e0;
+  --hm-cell: #ebedf0;
+  --hm-checked: #40c463;
+  --hm-today: #555;
+}
+
+.habitmap-container.habitmap-theme-dark {
+  --hm-text: #e0e0e0;
+  --hm-muted: #a0a0a0;
+  --hm-border: #3a3f45;
+  --hm-cell: #2d333b;
+  --hm-checked: #2ea043;
+  --hm-today: #ddd;
+}
+
 /* ─── Container ──────────────────────────────────────────────────────────── */
 
 .habitmap-container {
   font-family: inherit;
   margin: 1.2em 0;
   padding: 1em;
-  border: 1px solid var(--joplin-divider-color, #e0e0e0);
+  border: 1px solid var(--hm-border);
   border-radius: 6px;
-  background: var(--joplin-background-color, #fff);
+  background: transparent;
   display: inline-block;
 }
 
@@ -22,16 +42,12 @@
 .habitmap-title {
   font-weight: 700;
   font-size: 1em;
-  color: #515151 !important;
+  color: var(--hm-text);
 }
 
 .habitmap-subtitle {
   font-size: 0.8em;
-  color: var(--joplin-color-faded, #888);
-}
-
-@media (prefers-color-scheme: dark) {
-  .habitmap-title { color: #e0e0e0; }
+  color: var(--hm-muted);
 }
 
 /* ─── Body layout ────────────────────────────────────────────────────────── */
@@ -64,7 +80,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  color: var(--joplin-color-faded, #888);
+  color: var(--hm-muted);
 }
 
 /* ─── Grid wrap ──────────────────────────────────────────────────────────── */
@@ -82,7 +98,7 @@
   grid-auto-flow: column;
   grid-template-rows: 1fr;
   font-size: 0.7em;
-  color: var(--joplin-color-faded, #888);
+  color: var(--hm-muted);
   min-height: 14px;
 }
 
@@ -111,7 +127,7 @@
   width: 26px;
   text-align: center;
   font-size: 0.7em;
-  color: var(--joplin-color-faded, #888);
+  color: var(--hm-muted);
 }
 
 .habitmap-view-month .habitmap-cells {
@@ -162,7 +178,7 @@
 
 .habitmap-week-day-label {
   font-size: 0.72em;
-  color: var(--joplin-color-faded, #888);
+  color: var(--hm-muted);
 }
 
 /* Needs higher specificity than .habitmap-cell to override width/height */
@@ -174,7 +190,7 @@
 
 .habitmap-week-date-label {
   font-size: 0.65em;
-  color: var(--joplin-color-faded, #aaa);
+  color: var(--hm-muted);
 }
 
 /* ─── Cells (shared) ─────────────────────────────────────────────────────── */
@@ -183,7 +199,7 @@
   width: 11px;
   height: 11px;
   border-radius: 2px;
-  background-color: var(--joplin-background-color-hover, #ebedf0);
+  background-color: var(--hm-cell);
   cursor: pointer;
   box-sizing: border-box;
   transition: opacity 0.12s, transform 0.1s;
@@ -201,16 +217,10 @@
 }
 
 .habitmap-cell[data-level="1"] {
-  background-color: #40c463;
+  background-color: var(--hm-checked);
 }
 
 .habitmap-cell--today {
-  outline: 1.5px solid var(--joplin-color, #555);
+  outline: 1.5px solid var(--hm-today);
   outline-offset: -1px;
 }
-
-@media (prefers-color-scheme: dark) {
-  .habitmap-cell { background-color: #2d333b; }
-  .habitmap-cell[data-level="1"] { background-color: #2ea043; }
-}
-

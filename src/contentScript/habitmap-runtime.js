@@ -302,6 +302,21 @@
 		return String(year);
 	}
 
+	function isDarkTheme(settings) {
+		if (settings && typeof settings.themeDark === 'boolean') return settings.themeDark;
+		try {
+			const bg = getComputedStyle(document.body).backgroundColor;
+			const m = bg && bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+			if (m) {
+				const luminance = 0.2126 * Number(m[1]) + 0.7152 * Number(m[2]) + 0.0722 * Number(m[3]);
+				return luminance < 128;
+			}
+		} catch (e) {
+			// ignore and fall back to light theme
+		}
+		return false;
+	}
+
 	function render(container, data, settings) {
 		const habit = container.dataset.habit;
 		const view = container.dataset.view || 'year';
@@ -309,6 +324,8 @@
 		const month = parseInt(container.dataset.month);
 		const week = parseInt(container.dataset.week);
 		const habitData = (data && data[habit]) || {};
+
+		container.classList.toggle('habitmap-theme-dark', isDarkTheme(settings));
 
 		// Update subtitle with localised text
 		const subtitleEl = container.querySelector('.habitmap-subtitle');
